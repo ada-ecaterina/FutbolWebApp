@@ -29,4 +29,19 @@ Class cequipoDataDictionary is a DataDictionary
         Set Field_Option Field equipo.LigaID DD_REQUIRED to True
     End_Procedure
 
+    Procedure Backout
+        Forward Send Backout
+        Move (liga.Equipos - 1) to liga.Equipos
+    End_Procedure
+
+    Procedure Update
+        Forward Send Update
+        If (liga.Equipos >= liga.EquiposMax) Begin
+            Error DFERR_OPERATOR "La liga ha alcanzado el máximo de equipos permitidos."
+        End
+        Else Begin
+            Move (liga.Equipos + 1) to liga.Equipos
+        End
+    End_Procedure
+
 End_Class
