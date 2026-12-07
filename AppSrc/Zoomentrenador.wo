@@ -104,6 +104,7 @@ Object oZoomentrenador is a cWebView
 
             Procedure OnClick
                 Send Clear of ocequipoDataDictionary
+                WebSet pbEnabled of oDespedirBtn to False
             End_Procedure
         End_Object
 
@@ -174,6 +175,7 @@ Object oZoomentrenador is a cWebView
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
             WebSet pbRender of oDespedirBtn to bHasRecord
+            WebSet pbEnabled of oDespedirBtn to (entrenador.EquipoID <> 0)
         End
     End_Procedure
 

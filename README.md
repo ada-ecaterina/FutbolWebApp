@@ -12,7 +12,7 @@ Aplicación web móvil desarrollada en **DataFlex 25.0** y conectada a **MySQL 8
 | **Jugadores** | `Selectjugador` / `Zoomjugador` | Ficha de jugadores, equipo y acceso a posiciones |
 | **Posiciones** | `Selectposicion` / `Zoomposicion` | Catálogo de posiciones en el campo |
 
-El acceso principal se realiza desde `Dashboard.wo` mediante tarjetas para cada entidad.
+El acceso principal se realiza desde `Dashboard.wo` mediante tarjetas para cada entidad y desde el menú superior (`oViewMenu`).
 
 ## Navegación implementada
 
@@ -20,6 +20,13 @@ El acceso principal se realiza desde `Dashboard.wo` mediante tarjetas para cada 
 - **Padre → Hijo**: desde `Zoomliga` se muestra el listado filtrado de equipos de la liga y el acceso directo al detalle.
 - **Hijo → Padre**: botón de búsqueda (*prompt*) en `Zoomequipo` (liga) y en `Zoomentrenador` / `Zoomjugador` (equipo).
 - **Relación N:M (`jugadorposicion`)**: navegación `Undefined` desde `Zoomjugador` hacia `Selectposicion`.
+
+## Reglas de negocio y Data Dictionaries
+
+- **Integridad de campos**: claves primarias protegidas (`Key_Field_State`), campos `NOT NULL` marcados como `DD_REQUIRED` y protección `DD_DISPLAYONLY` en campos no editables.
+- **Validación de nacionalidades**: tabla de códigos `CodeType` / `CodeMast` (`NAC`) asociada a `entrenador.Nacionalidad` y `jugador.Nacionalidad` mediante `cWebCombo`.
+- **Gestión de entrenador sin equipo (`NULL`)**: soporte de padre nulo (`ParentNullAllowed` + `DF_FIELD_IS_NULL` en `Attach_Main_File`) y botón **Despedir** en `Zoomentrenador`.
+- **Control de cupo por liga**: actualización automática de `liga.Equipos` en `Backout` / `Update` de `cequipoDataDictionary` validando `liga.EquiposMax`.
 
 ## Requisitos y puesta en marcha
 
