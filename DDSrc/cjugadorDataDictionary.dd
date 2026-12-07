@@ -4,6 +4,13 @@ Open jugador
 Open jugadorposicion
 Open equipo
 
+Register_Object Nacionalidad_VT
+
+Object Nacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NAC"
+    Set Table_Title to "Nacionalidad"
+End_Object
+
 Class cjugadorDataDictionary is a DataDictionary
 
     Procedure Construct_Object
@@ -26,6 +33,9 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Field_Option Field jugador.Nombre DD_DISPLAYONLY to True
         Set Field_Option Field jugador.Apellido DD_REQUIRED to True
         Set Field_Option Field jugador.Apellido DD_DISPLAYONLY to True
+
+        Set Field_Class_Name Field jugador.Nacionalidad to "Combo"
+        Set Field_Value_Table Field jugador.Nacionalidad to Nacionalidad_VT
     End_Procedure
 
 End_Class
