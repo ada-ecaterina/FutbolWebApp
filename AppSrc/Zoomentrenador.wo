@@ -1,6 +1,7 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 
@@ -95,6 +96,16 @@ Object oZoomentrenador is a cWebView
             End_Procedure
         End_Object
 
+        Object oDespedirBtn is a cWebButton
+            Set piColumnSpan to 4
+            Set piColumnIndex to 8
+            Set psCaption to "Despedir"
+
+            Procedure OnClick
+                Send Clear of ocequipoDataDictionary
+            End_Procedure
+        End_Object
+
     End_Object
 
     Object oActionGroup is a cWebMenuGroup
@@ -152,6 +163,7 @@ Object oZoomentrenador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oDespedirBtn to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -160,6 +172,7 @@ Object oZoomentrenador is a cWebView
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
+            WebSet pbRender of oDespedirBtn to bHasRecord
         End
     End_Procedure
 
