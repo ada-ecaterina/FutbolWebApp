@@ -1,6 +1,7 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebButton.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
@@ -58,7 +59,7 @@ Object oZoomjugador is a cWebView
             Set peLabelPosition to lpTop
         End_Object
 
-        Object oJugadorNacionalidad is a cWebForm
+        Object oJugadorNacionalidad is a cWebCombo
             Entry_Item jugador.Nacionalidad
             Set piColumnSpan to 5
             Set piColumnIndex to 0

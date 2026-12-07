@@ -3,19 +3,44 @@
 Open entrenador
 Open equipo
 
+Register_Object Nacionalidad_VT
+
+Object Nacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NAC"
+    Set Table_Title to "Nacionalidad"
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
+        Set ParentNullAllowed equipo.File_Number to True
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Key_Field_State Field entrenador.ID to True
+        Set Field_Option Field entrenador.ID DD_NOPUT to True
+
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
+
+        Set Field_Class_Name Field entrenador.Nacionalidad to "Combo"
+        Set Field_Value_Table Field entrenador.Nacionalidad to Nacionalidad_VT
+    End_Procedure
+
+    Procedure Attach_Main_File
+        Forward Send Attach_Main_File
+        If (entrenador.EquipoID = 0) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
     End_Procedure
 
 End_Class
