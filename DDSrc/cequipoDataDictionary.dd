@@ -31,16 +31,25 @@ Class cequipoDataDictionary is a DataDictionary
 
     Procedure Backout
         Forward Send Backout
-        Move (liga.Equipos - 1) to liga.Equipos
+        If (liga.ID <> 0) Begin
+            If (liga.Equipos > 0) Begin
+                Move (liga.Equipos - 1) to liga.Equipos
+            End
+            Else Begin
+                Error DFERR_OPERATOR "La liga no tiene equipos para descontar."
+            End
+        End
     End_Procedure
 
     Procedure Update
         Forward Send Update
-        If (liga.Equipos >= liga.EquiposMax) Begin
-            Error DFERR_OPERATOR "La liga ha alcanzado el máximo de equipos permitidos."
-        End
-        Else Begin
-            Move (liga.Equipos + 1) to liga.Equipos
+        If (liga.ID <> 0) Begin
+            If (liga.Equipos < liga.EquiposMax) Begin
+                Move (liga.Equipos + 1) to liga.Equipos
+            End
+            Else Begin
+                Error DFERR_OPERATOR "La liga ha alcanzado el máximo de equipos permitidos."
+            End
         End
     End_Procedure
 
