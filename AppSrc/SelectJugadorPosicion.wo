@@ -1,0 +1,194 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebButton.pkg
+Use cWebDragDropHelper.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set peViewType to vtSelect
+    Set psCaption to "Posiciones del Jugador"
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+    Set psStateViewName to "SelectJugadorPosicion"
+
+    Object ocligaDataDictionary is a cligaDataDictionary
+    End_Object
+
+    Object ocequipoDataDictionary is a cequipoDataDictionary
+        Set DDO_Server to ocligaDataDictionary
+    End_Object
+
+    Object ocjugadorDataDictionary is a cjugadorDataDictionary
+        Set DDO_Server to ocequipoDataDictionary
+    End_Object
+
+    Object ocposicionDataDictionary is a cposicionDataDictionary
+    End_Object
+
+    Object ocjugadorposicionDataDictionary is a cjugadorposicionDataDictionary
+        Set DDO_Server to ocjugadorDataDictionary
+        Set DDO_Server to ocposicionDataDictionary
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    Object ocposicionTodasDD is a cposicionDataDictionary
+    End_Object
+
+    Set Main_DD to ocjugadorposicionDataDictionary
+    Set Server  to ocjugadorposicionDataDictionary
+
+    Procedure AsignarPosicion Integer iPosID
+        Integer iJugID
+        Boolean bFound bHasRec
+
+        Get Field_Current_Value of ocjugadorDataDictionary Field jugador.ID to iJugID
+        If (iJugID = 0 or iPosID = 0) Begin
+            Procedure_Return
+        End
+
+        Clear jugadorposicion
+        Move iJugID to jugadorposicion.JugadorID
+        Move iPosID to jugadorposicion.PosicionID
+        Find EQ jugadorposicion by Index.2
+        Move (Found) to bFound
+
+        If (bFound) Begin
+            Send ShowInfoBox "El jugador ya tiene asignada esa posición." "Aviso"
+            Procedure_Return
+        End
+
+        Get HasRecord of ocjugadorposicionDataDictionary to bHasRec
+        If (bHasRec) Begin
+            Send Clear of ocjugadorposicionDataDictionary
+            Move iJugID to jugador.ID
+            Send Find of ocjugadorDataDictionary EQ 1
+        End
+
+        Send Clear of ocposicionDataDictionary
+        Move iPosID to posicion.ID
+        Send Find of ocposicionDataDictionary EQ 1
+
+        Send Request_Save of ocjugadorposicionDataDictionary
+        Send Refresh of oJugadorPosicionesList
+    End_Procedure
+
+    Procedure QuitarPosicion
+        Boolean bHasRec
+        Get HasRecord of ocjugadorposicionDataDictionary to bHasRec
+        If (bHasRec) Begin
+            Send Request_Delete of ocjugadorposicionDataDictionary
+            Send Refresh of oJugadorPosicionesList
+        End
+    End_Procedure
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 6
+
+        Object oTodasPosicionesList is a cWebList
+            Set Server to ocposicionTodasDD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 0
+            Set piHeight to 360
+            Set pbServerOnRowClick to True
+
+            Object oTodasPosNombreCol is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Todas las posiciones"
+                Set piWidth to 100
+            End_Object
+        End_Object
+
+        Object oAddPosicionBtn is a cWebButton
+            Set piColumnSpan to 2
+            Set piColumnIndex to 5
+            Set psCaption to "Añadir >"
+
+            Procedure OnClick
+                Integer iPosID
+                Get Field_Current_Value of ocposicionTodasDD Field posicion.ID to iPosID
+                Send AsignarPosicion iPosID
+            End_Procedure
+        End_Object
+
+        Object oRemovePosicionBtn is a cWebButton
+            Set piColumnSpan to 2
+            Set piColumnIndex to 5
+            Set psCaption to "< Quitar"
+
+            Procedure OnClick
+                Send QuitarPosicion
+            End_Procedure
+        End_Object
+
+        Object oJugadorPosicionesList is a cWebList
+            Set Server to ocjugadorposicionDataDictionary
+            Set piColumnSpan to 5
+            Set piColumnIndex to 7
+            Set piHeight to 360
+            Set pbServerOnRowClick to True
+
+            Object oJugPosNombreCol is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 100
+            End_Object
+        End_Object
+
+    End_Object
+
+    Object oDragDropHelper is a cWebDragDropHelper
+        Send RegisterDragSource oTodasPosicionesList C_WebDragListRow
+        Send RegisterDragSource oJugadorPosicionesList C_WebDragListRow
+        Send RegisterDropTarget oTodasPosicionesList C_WebDropListRow
+        Send RegisterDropTarget oJugadorPosicionesList C_WebDropListRow
+
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            tWebListDragData listDragData
+            RowID riRow
+            Integer iPosID
+            Boolean bOk
+
+            If (hoDragSource = hoDropTarget) Begin
+                Procedure_Return
+            End
+
+            Get DragData of hoDragSource to listDragData
+            Move (DeserializeRowID(listDragData.data.sRowId)) to riRow
+            If (IsNullRowID(riRow)) Begin
+                Procedure_Return
+            End
+
+            If (hoDragSource = oTodasPosicionesList and hoDropTarget = oJugadorPosicionesList) Begin
+                Send FindByRowId of ocposicionTodasDD posicion.File_Number riRow
+                If (Found) Begin
+                    Get Field_Current_Value of ocposicionTodasDD Field posicion.ID to iPosID
+                    Send AsignarPosicion iPosID
+                End
+            End
+            Else If (hoDragSource = oJugadorPosicionesList and hoDropTarget = oTodasPosicionesList) Begin
+                Send FindByRowId of ocjugadorposicionDataDictionary jugadorposicion.File_Number riRow
+                If (Found) Begin
+                    Send QuitarPosicion
+                End
+            End
+        End_Procedure
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        String sTitulo
+        Move ("Posiciones de " + Trim(jugador.Nombre)) to sTitulo
+        Send SetBreadcrumbCaption sTitulo
+        Send SetHeaderCaption sTitulo
+        Send Refresh of oTodasPosicionesList
+        Send Refresh of oJugadorPosicionesList
+    End_Procedure
+
+End_Object

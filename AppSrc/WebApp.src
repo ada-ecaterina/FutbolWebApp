@@ -181,6 +181,7 @@ Object oWebApp is a cWebApp
     Use Zoomentrenador.wo
     Use Selectjugador.wo
     Use Zoomjugador.wo
+    Use SelectJugadorPosicion.wo
     Use Dashboard.wo
     Set phoDefaultView to oDashboard
 
